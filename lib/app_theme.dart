@@ -31,12 +31,6 @@ class _AppThemeState extends State<AppTheme> {
           return ThemeData(
             colorScheme: colorScheme,
             useMaterial3: true,
-            /*
-          scaffoldBackgroundColor: colorScheme.surfaceContainerLow,
-            appBarTheme: AppBarThemeData(
-              backgroundColor: colorScheme.surfaceContainerLow,
-            ),
-            */
             cardTheme: CardThemeData(
               color: colorScheme.surfaceContainerHigh,
               elevation: 0,

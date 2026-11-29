@@ -7,6 +7,7 @@ import '../dao/movie_dao.dart';
 import '../entity/movie.dart';
 import '../enum/no_yes.dart';
 import '../service/movie_service.dart';
+import '../util/widget/section_segmented_widget_list.dart';
 import '../widget/stats_month_tile.dart';
 import '../widget/stats_old_year_card.dart';
 import '../widget/stats_status_card.dart';
@@ -238,29 +239,30 @@ class _StatsState extends State<Stats> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  ListTile(
-                    visualDensity: VisualDensity.compact,
-                    title: Text('Watched - Current Year by Month', style: titleTextStyle),
+                  SectionSegmentedWidgetList(
+                    title: 'Watched - Current Year by Month',
+                    titleStyle: titleTextStyle,
+                    children: currentYearMovies.entries.map((entry) {
+                      final monthYear = entry.key;
+                      final moviesOnThisMonthYear = entry.value;
+                      return StatsMonthTile(
+                        monthYear: monthYear,
+                        movies: moviesOnThisMonthYear,
+                        onTap: () => _showMoviesWatchedOnMonthAndYearDialog(context, monthYear, moviesOnThisMonthYear),
+                      );
+                    }).toList(),
                   ),
-                  ...currentYearMovies.entries.map((entry) {
-                    final monthYear = entry.key;
-                    final moviesOnThisMonthYear = entry.value;
-                    return StatsMonthTile(
-                      monthYear: monthYear,
-                      movies: moviesOnThisMonthYear,
-                      onTap: () => _showMoviesWatchedOnMonthAndYearDialog(context, monthYear, moviesOnThisMonthYear),
-                    );
-                  }),
-                  ListTile(
-                    visualDensity: VisualDensity.compact,
-                    title: Text('Watched - Previous Years', style: titleTextStyle),
-                  ),
-                  if (olderMoviesByYear.isNotEmpty) ...[
-                    ...olderMoviesByYear.entries.map((entry) => StatsOldYearCard(
-                          year: entry.key,
-                          movies: entry.value,
-                        )),
-                  ],
+                  if (olderMoviesByYear.isNotEmpty)
+                    SectionSegmentedWidgetList(
+                      title: 'Watched - Previous Years',
+                      titleStyle: titleTextStyle,
+                      children: olderMoviesByYear.entries
+                          .map((entry) => StatsOldYearCard(
+                                year: entry.key,
+                                movies: entry.value,
+                              ))
+                          .toList(),
+                    ),
                   const SizedBox(height: 75),
                 ],
               ),

@@ -93,6 +93,12 @@ class _SettingsState extends State<Settings> {
                 subtitle: 'Format runtime to hours and minutes',
                 defaultValue: false,
               ),
+              const SettingsSwitch(
+                title: "Blurred background",
+                parameterKey: AppConstants.showBlurredBackgroundOnDetailsAppParameter,
+                subtitle: 'Show blurred poster background on details page',
+                defaultValue: true,
+              ),
               ListTile(
                 onTap: () => showDialog(
                   context: context,

@@ -23,7 +23,7 @@ class SettingsSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = context.select((AppState state) => selectParameterValueByKeyAsBoolean(state, parameterKey));
+    final value = context.select((AppState state) => selectParameterValueByKeyAsBoolean(state, parameterKey, defaultValue: defaultValue));
     
     return SwitchListTile(
       title: Text(title),

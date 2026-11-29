@@ -2,13 +2,15 @@ import '../entity/movie.dart';
 
 enum WatchListFilter {
   all('All'),
-  under1h00m('Under 1h 00m'),
+  between1h00mAnd2h00m('Betw. 1h and 2h'),
+  between1h30mAnd2h00m('Betw. 1h 30m and 2h'),
+  over2h00m('Over 2h'),
+  over2h30m('Over 2h 30m'),
+  under1h00m('Under 1h'),
   under1h30m('Under 1h 30m'),
   under1h45m('Under 1h 45m'),
-  under2h00m('Under 2h 00m'),
-  between1h00mAnd2h00m('Betw. 1h and 2h'),
+  under2h00m('Under 2h'),
   under2h30m('Under 2h 30m'),
-  over2h30m('Over 2h 30m'),
   favorites('Favorites');
 
   final String label;
@@ -17,6 +19,8 @@ enum WatchListFilter {
 
   static const List<WatchListFilter> runtimeFilters = [
     WatchListFilter.between1h00mAnd2h00m,
+    WatchListFilter.between1h00mAnd2h00m,
+    WatchListFilter.over2h00m,
     WatchListFilter.over2h30m,
     WatchListFilter.under1h00m,
     WatchListFilter.under1h30m,
@@ -41,8 +45,12 @@ enum WatchListFilter {
         return runtime > 0 && runtime <= 120;
       case WatchListFilter.between1h00mAnd2h00m:
         return runtime >= 60 && runtime <= 120;
+      case WatchListFilter.between1h30mAnd2h00m:
+        return runtime >= 90 && runtime <= 120;
       case WatchListFilter.under2h30m:
         return runtime > 0 && runtime <= 150;
+      case WatchListFilter.over2h00m:
+        return runtime > 120;
       case WatchListFilter.over2h30m:
         return runtime > 150;
       case WatchListFilter.favorites:

@@ -17,38 +17,33 @@ class StatsOldYearCard extends StatelessWidget {
     final int totalMovies = movies.length;
     final int totalRuntime = movies.fold(0, (sum, movie) => sum + (movie.getRuntime() ?? 0));
 
-    return Card(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: ListTile(
-        title: Expanded(
-          child: Text(
-            year,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+    return ListTile(
+      title: Text(
+        year,
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
         ),
-        trailing: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '$totalMovies films',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
-                ),
+      ),
+      trailing: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              '$totalMovies films',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
               ),
-              Text(
-                '$totalRuntime min',
-                style: TextStyle(
-                  fontSize: 12,
-                ),
+            ),
+            Text(
+              '$totalRuntime min',
+              style: const TextStyle(
+                fontSize: 12,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

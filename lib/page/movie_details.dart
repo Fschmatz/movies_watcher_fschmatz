@@ -10,9 +10,9 @@ import '../redux/selectors.dart';
 import '../service/movie_service.dart';
 import '../util/app_constants.dart';
 import '../util/utils_functions.dart';
-import '../util/widget/segmented_widget_list.dart';
+import '../util/widget/section_segmented_widget_list.dart';
+import '../widget/info_chip_movie_details.dart';
 import '../widget/movie_detail_tile.dart';
-import '../widget/movie_info_card.dart';
 import 'store_movie.dart';
 
 class MovieDetails extends StatefulWidget {
@@ -32,12 +32,31 @@ class MovieDetails extends StatefulWidget {
 class _MovieDetailsState extends State<MovieDetails> {
   late Movie movie;
   ImageProvider? _posterProvider;
+  final ScrollController _scrollController = ScrollController();
+  bool _isScrolled = false;
 
   @override
   void initState() {
     super.initState();
     movie = widget.movie;
     _initPosterProvider();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final scrolled = _scrollController.hasClients && _scrollController.offset > 20;
+    if (scrolled != _isScrolled) {
+      setState(() {
+        _isScrolled = scrolled;
+      });
+    }
   }
 
   void _initPosterProvider() {
@@ -123,246 +142,220 @@ class _MovieDetailsState extends State<MovieDetails> {
     final colorScheme = theme.colorScheme;
     final posterProvider = _posterProvider;
     final formatRuntime = context.select((AppState state) => selectParameterValueByKeyAsBoolean(state, AppConstants.formatRuntimeAppParameter));
+    final showBlurredBackground = context.select(
+      (AppState state) => selectParameterValueByKeyAsBoolean(state, AppConstants.showBlurredBackgroundOnDetailsAppParameter, defaultValue: true),
+    );
 
     return Scaffold(
-      body: CustomScrollView(slivers: [
-        SliverAppBar(
-          expandedHeight: 350.0,
-          pinned: true,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          shadowColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          backgroundColor: theme.scaffoldBackgroundColor,
-          flexibleSpace: FlexibleSpaceBar(
-            background: ClipRect(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  // Blurred Background
-                  if (posterProvider != null)
-                    Transform.scale(
-                      scale: 1.25,
-                      child: ImageFiltered(
-                        imageFilter: ImageFilter.blur(sigmaX: 15.0, sigmaY: 15.0),
-                        child: Image(
-                          image: posterProvider,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    )
-                  else
-                    Container(color: colorScheme.surfaceContainerHighest),
-
-                  // Gradient overlay to blend into scaffold
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          theme.scaffoldBackgroundColor.withValues(alpha: 0.45),
-                          theme.scaffoldBackgroundColor,
-                        ],
-                        stops: const [0.4, 0.95],
-                      ),
-                    ),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: AnimatedOpacity(
+          opacity: _isScrolled ? 1.0 : 0.0,
+          duration: const Duration(milliseconds: 200),
+          child: Text(
+            movie.getTitle() ?? '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        backgroundColor: _isScrolled ? theme.colorScheme.surfaceContainer : Colors.transparent,
+        elevation: _isScrolled ? 2 : 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        actions: [
+          if (!movie.isMovieWatched()) ...[
+            IconButton(
+              tooltip: movie.isFavorite() ? 'Remove from Favorites' : 'Add to Favorites',
+              icon: Icon(
+                movie.isFavorite() ? Icons.star_outlined : Icons.star_border_outlined,
+                color: movie.isFavorite() ? colorScheme.primary : null,
+              ),
+              onPressed: _toggleFavorite,
+            ),
+          ],
+          PopupMenuButton<int>(
+            icon: const Icon(Icons.more_vert_outlined),
+            itemBuilder: (BuildContext context) => <PopupMenuItem<int>>[
+              PopupMenuItem<int>(
+                value: 0,
+                child: Row(
+                  children: const [
+                    Icon(Icons.edit_outlined),
+                    SizedBox(width: 12),
+                    Text('Edit'),
+                  ],
+                ),
+              ),
+              PopupMenuItem<int>(
+                value: 1,
+                child: Row(
+                  children: const [
+                    Icon(Icons.delete_outline),
+                    SizedBox(width: 12),
+                    Text('Delete'),
+                  ],
+                ),
+              ),
+            ],
+            onSelected: (int value) {
+              switch (value) {
+                case 0:
+                  _openEditPage(context);
+                case 1:
+                  _delete();
+              }
+            },
+          ),
+        ],
+      ),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Blurred full-page background
+          if (showBlurredBackground) ...[
+            if (posterProvider != null)
+              Transform.scale(
+                scale: 1.25,
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 30.0, sigmaY: 30.0),
+                  child: Image(
+                    image: posterProvider,
+                    fit: BoxFit.cover,
                   ),
+                ),
+              )
+            else
+              Container(color: colorScheme.surfaceContainerHighest),
 
-                  // Solid color at bottom to ensure no gaps
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    height: 10,
-                    child: Container(color: theme.scaffoldBackgroundColor),
-                  ),
+            // Semi-transparent overlay
+            Container(
+              color: theme.scaffoldBackgroundColor.withValues(alpha: 0.7),
+            ),
+          ],
 
-                  // Centered Crisp Poster
-                  if (posterProvider != null)
-                    Align(
-                      alignment: Alignment.center,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: 45),
-                        child: Hero(
+          // Scrollable content
+          SingleChildScrollView(
+            controller: _scrollController,
+            padding: EdgeInsets.only(
+              top: MediaQuery.of(context).padding.top + kToolbarHeight + 16,
+              bottom: 24,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Poster + Title & Chips
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      if (posterProvider != null)
+                        Hero(
                           tag: 'poster_${movie.getId()}',
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(AppConstants.posterBorderRadius),
                             child: Image(
                               image: posterProvider,
-                              height: 225,
+                              height: 200,
+                              width: 130,
                               fit: BoxFit.cover,
                               alignment: Alignment.center,
                             ),
                           ),
+                        )
+                      else
+                        Container(
+                          height: 200,
+                          width: 130,
+                          decoration: BoxDecoration(
+                            color: colorScheme.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(AppConstants.posterBorderRadius),
+                          ),
+                          child: Icon(Icons.movie_outlined, size: 48, color: colorScheme.onSurfaceVariant),
+                        ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              movie.getTitle() ?? '',
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.onSurface,
+                                height: 1.3,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            if (movie.getRuntime() != null)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 6),
+                                child: InfoChipMovieDetails(
+                                  icon: Icons.schedule_outlined,
+                                  label: UtilsFunctions.formatRuntime(movie.getRuntime()!, formatRuntime),
+                                  backgroundColor: colorScheme.tertiaryContainer,
+                                  foregroundColor: colorScheme.onTertiaryContainer,
+                                ),
+                              ),
+                            Row(
+                              children: [
+                                if (movie.getYear() != null && movie.getYear()!.isNotEmpty)
+                                  InfoChipMovieDetails(
+                                    icon: Icons.calendar_month_outlined,
+                                    label: movie.getYear()!,
+                                    backgroundColor: colorScheme.secondaryContainer,
+                                    foregroundColor: colorScheme.onSecondaryContainer,
+                                  ),
+                                if (movie.getYear() != null &&
+                                    movie.getYear()!.isNotEmpty &&
+                                    movie.getRating() != null &&
+                                    movie.getRating()!.isNotEmpty)
+                                  const SizedBox(width: 8),
+                                if (movie.getRating() != null && movie.getRating()!.isNotEmpty)
+                                  InfoChipMovieDetails(
+                                    icon: Icons.star_border_outlined,
+                                    label: movie.getRating()!,
+                                    backgroundColor: colorScheme.surfaceContainerHighest,
+                                    foregroundColor: colorScheme.onSurfaceVariant,
+                                  ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                    )
-                  else
-                    const Align(
-                      alignment: Alignment.center,
-                      child: Icon(Icons.movie_outlined, size: 80),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(0.0),
-            child: Transform.translate(
-              offset: const Offset(0, 1),
-              child: Container(
-                height: 2.0,
-                color: theme.scaffoldBackgroundColor,
-              ),
-            ),
-          ),
-          actions: [
-            if (!movie.isMovieWatched()) ...[
-              IconButton(
-                tooltip: movie.isFavorite() ? 'Remove from Favorites' : 'Add to Favorites',
-                icon: Icon(
-                  movie.isFavorite() ? Icons.star_outlined : Icons.star_border_outlined,
-                  color: movie.isFavorite() ? Theme.of(context).colorScheme.primary : null,
-                ),
-                onPressed: _toggleFavorite,
-              ),
-            ],
-            PopupMenuButton<int>(
-              icon: const Icon(Icons.more_vert_outlined),
-              itemBuilder: (BuildContext context) => <PopupMenuItem<int>>[
-                PopupMenuItem<int>(
-                  value: 0,
-                  child: Row(
-                    children: const [
-                      Icon(Icons.edit_outlined),
-                      SizedBox(width: 12),
-                      Text('Edit'),
                     ],
                   ),
                 ),
-                PopupMenuItem<int>(
-                  value: 1,
-                  child: Row(
-                    children: const [
-                      Icon(Icons.delete_outline),
-                      SizedBox(width: 12),
-                      Text('Delete'),
+                const SizedBox(height: 16),
+                if (movie.getPlot() != null && movie.getPlot()!.isNotEmpty)
+                  SectionSegmentedWidgetList(
+                    title: "Plot",
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Text(
+                          movie.getPlot()!,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            height: 1.5,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                ),
-              ],
-              onSelected: (int value) {
-                switch (value) {
-                  case 0:
-                    _openEditPage(context);
-                  case 1:
-                    _delete();
-                }
-              },
-            ),
-          ],
-        ),
-        SliverToBoxAdapter(
-          child: Container(
-            decoration: BoxDecoration(
-              color: theme.scaffoldBackgroundColor,
-              boxShadow: [
-                BoxShadow(
-                  color: theme.scaffoldBackgroundColor,
-                  blurRadius: 0.0,
-                  spreadRadius: 0.0,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  movie.getTitle() ?? '',
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Expanded(
-                      child: MovieInfoCard(
-                        icon: Icons.schedule_outlined,
-                        value: movie.getRuntime() != null ? UtilsFunctions.formatRuntime(movie.getRuntime()!, formatRuntime) : '-',
-                        label: "Duration",
-                        backgroundColor: colorScheme.tertiaryContainer,
-                        foregroundColor: colorScheme.onTertiaryContainer,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: MovieInfoCard(
-                        icon: Icons.calendar_month_outlined,
-                        value: (movie.getYear() != null && movie.getYear()!.isNotEmpty) ? movie.getYear()! : '-',
-                        label: "Year",
-                        backgroundColor: colorScheme.secondaryContainer,
-                        foregroundColor: colorScheme.onSecondaryContainer,
-                        // labelColor: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: MovieInfoCard(
-                        icon: Icons.star_border_outlined,
-                        value: (movie.getRating() != null && movie.getRating()!.isNotEmpty) ? movie.getRating()! : '-',
-                        label: "Rating",
-                        backgroundColor: colorScheme.surfaceContainerHigh,
-                        foregroundColor: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 32),
-                if (movie.getPlot() != null && movie.getPlot()!.isNotEmpty) ...[
-                  Text(
-                    "Plot",
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colorScheme.primary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    movie.getPlot()!,
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      height: 1.6,
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 32),
-                ],
-                Text(
-                  "Details",
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SegmentedWidgetList(
-                  largeRadius: 20,
-                  smallRadius: 4,
-                  gap: 3,
-                  color: colorScheme.surfaceContainer,
+                SectionSegmentedWidgetList(
+                  title: "Details",
                   children: _buildDetailTiles(),
                 ),
-                const SizedBox(height: 100),
+                const SizedBox(height: 125),
               ],
             ),
           ),
-        ),
-      ]),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: movie.isMovieWatched() ? _markNotWatched : _markWatched,
         icon: Icon(
