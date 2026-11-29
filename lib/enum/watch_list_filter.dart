@@ -19,7 +19,7 @@ enum WatchListFilter {
 
   static const List<WatchListFilter> runtimeFilters = [
     WatchListFilter.between1h00mAnd2h00m,
-    WatchListFilter.between1h00mAnd2h00m,
+    WatchListFilter.between1h30mAnd2h00m,
     WatchListFilter.over2h00m,
     WatchListFilter.over2h30m,
     WatchListFilter.under1h00m,

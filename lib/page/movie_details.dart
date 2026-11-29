@@ -229,7 +229,7 @@ class _MovieDetailsState extends State<MovieDetails> {
 
             // Semi-transparent overlay
             Container(
-              color: theme.scaffoldBackgroundColor.withValues(alpha: 0.7),
+              color: theme.scaffoldBackgroundColor.withValues(alpha: 0.75),
             ),
           ],
 
