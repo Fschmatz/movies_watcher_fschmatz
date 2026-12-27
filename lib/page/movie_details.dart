@@ -283,7 +283,7 @@ class _MovieDetailsState extends State<MovieDetails> {
                               movie.getTitle() ?? '',
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.titleLarge?.copyWith(
+                              style: theme.textTheme.headlineSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
                                 color: colorScheme.onSurface,
                                 height: 1.3,
@@ -313,13 +313,13 @@ class _MovieDetailsState extends State<MovieDetails> {
                                     movie.getYear()!.isNotEmpty &&
                                     movie.getRating() != null &&
                                     movie.getRating()!.isNotEmpty)
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: 6),
                                 if (movie.getRating() != null && movie.getRating()!.isNotEmpty)
                                   InfoChipMovieDetails(
                                     icon: Icons.star_border_outlined,
                                     label: movie.getRating()!,
-                                    backgroundColor: colorScheme.surfaceContainerHighest,
-                                    foregroundColor: colorScheme.onSurfaceVariant,
+                                    backgroundColor: colorScheme.secondaryContainer,
+                                    foregroundColor: colorScheme.onSecondaryContainer,
                                   ),
                               ],
                             ),
@@ -336,13 +336,11 @@ class _MovieDetailsState extends State<MovieDetails> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.all(16.0),
-                        child: Text(
-                          movie.getPlot()!,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            height: 1.5,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
+                        child: Text(movie.getPlot()!,
+                            style: TextStyle(
+                              fontSize: 15,
+                              height: 1.5,
+                            )),
                       ),
                     ],
                   ),

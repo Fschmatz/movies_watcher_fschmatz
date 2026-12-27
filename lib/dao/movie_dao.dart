@@ -169,6 +169,17 @@ class MovieDAO {
     return result.isNotEmpty;
   }
 
+  Future<Set<int>> queryAllWatchedTmdbIds() async {
+    Database db = await instance.database;
+
+    final result = await db.rawQuery(
+      'SELECT DISTINCT $columnTmdbID FROM $table WHERE $columnWatched = ? AND $columnTmdbID IS NOT NULL',
+      [NoYes.yes.id],
+    );
+
+    return result.map((row) => row[columnTmdbID]).whereType<int>().toSet();
+  }
+
   Future<List<Map<String, dynamic>>> queryAllByWatchedForStatsPage(
       NoYes noYes) async {
     Database db = await instance.database;

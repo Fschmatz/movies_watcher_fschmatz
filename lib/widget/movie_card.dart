@@ -52,10 +52,15 @@ class _MovieCardState extends State<MovieCard> {
   void didUpdateWidget(MovieCard oldWidget) {
     super.didUpdateWidget(oldWidget);
 
+    if (oldWidget.movie != widget.movie) {
+      movie = widget.movie;
+      if (oldWidget.movie.getPoster() != widget.movie.getPoster()) {
+        _loadPosterImage();
+      }
+    }
+
     if (oldWidget.showMovieName != widget.showMovieName) {
-      setState(() {
-        _loadBorders();
-      });
+      _loadBorders();
     }
   }
 
@@ -80,6 +85,38 @@ class _MovieCardState extends State<MovieCard> {
             fit: BoxFit.cover,
             gaplessPlayback: true,
             cacheWidth: 350,
+            frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+              if (wasSynchronouslyLoaded) {
+                return child;
+              }
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Center(
+                    child: Icon(
+                      Icons.movie_outlined,
+                      size: 30,
+                      color: Theme.of(context).hintColor.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  AnimatedOpacity(
+                    opacity: frame == null ? 0.0 : 1.0,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOut,
+                    child: child,
+                  ),
+                ],
+              );
+            },
+            errorBuilder: (context, error, stackTrace) {
+              return Center(
+                child: Icon(
+                  Icons.movie_outlined,
+                  size: 30,
+                  color: Theme.of(context).hintColor,
+                ),
+              );
+            },
           )
         : null;
   }

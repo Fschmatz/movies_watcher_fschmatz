@@ -1,5 +1,6 @@
 import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 
 import '../entity/movie.dart';
 import '../util/app_constants.dart';
@@ -98,6 +99,7 @@ class MovieGrid extends StatelessWidget {
 
               return GridView.builder(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 75),
+                scrollCacheExtent: const ScrollCacheExtent.pixels(800),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: gridSize,
                   mainAxisExtent: itemHeight,

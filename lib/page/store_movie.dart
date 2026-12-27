@@ -10,6 +10,7 @@ import '../entity/movie.dart';
 import '../service/api_service.dart';
 import '../service/movie_service.dart';
 import '../util/toast_utils.dart';
+import '../widget/movie_text_field.dart';
 
 class StoreMovie extends StatefulWidget {
   final Movie movie;
@@ -29,7 +30,6 @@ class _StoreMovieState extends State<StoreMovie> {
   String? _posterUrl;
   final double _posterHeight = 220;
   final double _posterWidth = 150;
-  final bool _validFieldWithoutRequired = true;
   bool _validTitle = true;
   bool _validRuntime = true;
   bool _validYear = true;
@@ -265,29 +265,6 @@ class _StoreMovieState extends State<StoreMovie> {
     }
   }
 
-  Widget buildTextField(
-    String label,
-    TextEditingController controller,
-    bool required,
-    int maxLines,
-    int maxLength,
-    bool fieldValidator,
-  ) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      child: TextField(
-          minLines: 1,
-          maxLines: maxLines,
-          maxLength: maxLength,
-          maxLengthEnforcement: MaxLengthEnforcement.enforced,
-          textCapitalization: TextCapitalization.sentences,
-          keyboardType: TextInputType.text,
-          controller: controller,
-          decoration: InputDecoration(
-              helperText: required ? "* Required" : "", labelText: label, errorText: (fieldValidator) ? null : "$label is empty or invalid")),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -364,30 +341,71 @@ class _StoreMovieState extends State<StoreMovie> {
                           ),
                   ),
                 ),
-                //buildTextField("TMDB ID", _ctrlImdbId, false, 1, 200, _validFieldWithoutRequired),
-                buildTextField("Title", _ctrlTitle, true, 2, 200, _validTitle),
+                MovieTextField(
+                  label: "Title",
+                  controller: _ctrlTitle,
+                  isRequired: true,
+                  maxLines: 2,
+                  maxLength: 200,
+                  isValid: _validTitle,
+                ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: buildTextField("Runtime - Min", _ctrlRuntime, true, 1, 5, _validRuntime),
+                      child: MovieTextField(
+                        label: "Runtime - Min",
+                        controller: _ctrlRuntime,
+                        isRequired: true,
+                        maxLength: 5,
+                        isValid: _validRuntime,
+                      ),
                     ),
                     Expanded(
-                      child: buildTextField("Year", _ctrlYear, true, 1, 4, _validYear),
+                      child: MovieTextField(
+                        label: "Year",
+                        controller: _ctrlYear,
+                        isRequired: true,
+                        maxLength: 4,
+                        isValid: _validYear,
+                      ),
                     ),
                   ],
                 ),
-                buildTextField("Director", _ctrlDirector, false, 2, 200, _validFieldWithoutRequired),
-                buildTextField("Plot", _ctrlPlot, false, 5, 800, _validFieldWithoutRequired),
-                buildTextField("Country", _ctrlCountry, false, 2, 200, _validFieldWithoutRequired),
+                MovieTextField(
+                  label: "Director",
+                  controller: _ctrlDirector,
+                  maxLines: 2,
+                  maxLength: 200,
+                ),
+                MovieTextField(
+                  label: "Plot",
+                  controller: _ctrlPlot,
+                  maxLines: 5,
+                  maxLength: 800,
+                ),
+                MovieTextField(
+                  label: "Country",
+                  controller: _ctrlCountry,
+                  maxLines: 2,
+                  maxLength: 200,
+                ),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: buildTextField("Released", _ctrlReleased, false, 1, 30, _validFieldWithoutRequired),
+                      child: MovieTextField(
+                        label: "Released",
+                        controller: _ctrlReleased,
+                        maxLength: 30,
+                      ),
                     ),
                     Expanded(
-                      child: buildTextField("Rating", _ctrlRating, false, 1, 4, _validFieldWithoutRequired),
+                      child: MovieTextField(
+                        label: "Rating",
+                        controller: _ctrlRating,
+                        maxLength: 4,
+                      ),
                     ),
                   ],
                 ),

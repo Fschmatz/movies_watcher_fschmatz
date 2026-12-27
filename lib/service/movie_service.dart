@@ -155,6 +155,10 @@ class MovieService extends StoreService {
     return await dbMovies.existsByTmdbId(tmdbID);
   }
 
+  Future<Set<int>> findAllWatchedTmdbIds() async {
+    return await dbMovies.queryAllWatchedTmdbIds();
+  }
+
   Future<List<Movie>> queryAllByWatchedForStatsPage(NoYes noYes) async {
     var resp = await dbMovies.queryAllByWatchedForStatsPage(noYes);
 

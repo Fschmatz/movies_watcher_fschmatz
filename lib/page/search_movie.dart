@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:movies_watcher_fschmatz/util/api_configs.dart';
 
 import '../entity/movie.dart';
 import '../entity/search_result.dart';
 import '../service/api_service.dart';
+import '../service/movie_service.dart';
 import '../util/toast_utils.dart';
 import '../widget/empty_search_state.dart';
 import '../widget/search_result_tile.dart';
@@ -24,8 +26,32 @@ class _SearchMovieState extends State<SearchMovie> {
   TextEditingController controllerMovieName = TextEditingController();
   TextEditingController controllerMovieYear = TextEditingController();
   List<Movie> _moviesList = [];
+  Set<int> _watchedTmdbIds = {};
   int _selectedPage = 1;
   List<int> searchResultsPages = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWatchedTmdbIds();
+  }
+
+  @override
+  void dispose() {
+    controllerMovieName.dispose();
+    controllerMovieYear.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadWatchedTmdbIds() async {
+    final ids = await MovieService().findAllWatchedTmdbIds();
+
+    if (mounted) {
+      setState(() {
+        _watchedTmdbIds = ids;
+      });
+    }
+  }
 
   void _loadSearchResults() async {
     if (controllerMovieName.text.isNotEmpty) {
@@ -147,9 +173,6 @@ class _SearchMovieState extends State<SearchMovie> {
                     textCapitalization: TextCapitalization.sentences,
                     maxLengthEnforcement: MaxLengthEnforcement.enforced,
                     controller: controllerMovieName,
-                    onChanged: (text) {
-                      setState(() {});
-                    },
                     decoration: InputDecoration(
                       fillColor: colorScheme.surfaceContainerHighest,
                       contentPadding: const EdgeInsets.all(16),
@@ -203,13 +226,16 @@ class _SearchMovieState extends State<SearchMovie> {
                     child: _loadingSearch
                         ? const Center(child: CircularProgressIndicator())
                         : ListView.separated(
+                            scrollCacheExtent: const ScrollCacheExtent.pixels(800),
                             separatorBuilder: (BuildContext context, int index) => const Divider(height: 0),
                             itemCount: _moviesList.length,
                             itemBuilder: (context, index) {
                               final movie = _moviesList[index];
                               return SearchResultTile(
-                                key: UniqueKey(),
+                                key: ValueKey(movie.getTmdbID() ?? index),
                                 movie: movie,
+                                isWatched: _watchedTmdbIds.contains(movie.getTmdbID()),
+                                onReturn: _loadWatchedTmdbIds,
                               );
                             },
                           ),

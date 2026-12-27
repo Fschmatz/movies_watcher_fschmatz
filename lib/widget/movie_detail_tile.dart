@@ -56,9 +56,8 @@ class MovieDetailTile extends StatelessWidget {
                 Text(
                   title.toUpperCase(),
                   style: textTheme.labelSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                     color: colorScheme.onSurfaceVariant,
-                    letterSpacing: 0.5,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -66,8 +65,7 @@ class MovieDetailTile extends StatelessWidget {
                   (value == null || value!.isEmpty) ? "-" : value!,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodyLarge?.copyWith(
-                    fontWeight: FontWeight.w600,
+                  style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface,
                   ),
                 ),
